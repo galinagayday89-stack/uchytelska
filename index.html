@@ -1585,7 +1585,26 @@ async function viewRating(){
   ${!isAdmin()&&(me.history||[]).length?`<h2 class="sec" style="margin-top:28px">Мої бали</h2><div class="rlist">${me.history.map(h=>`<div class="rrow"><span class="rname" style="font-weight:600">${esc(h.why)}<br><small style="color:var(--muted)">${esc(fmtDate(h.date))}</small></span><span class="rpts">+${h.points}</span></div>`).join("")}</div>`:""}`;
   $("#rbody").querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>makeCert(b.dataset.name,+b.dataset.cert,r.month));
 }
+/* ім'я в давальному відмінку (кому?): Лілія Гайдай → Лілії Гайдай */
+function datName(full){
+  const alt = st => st.replace(/г$/,"з").replace(/к$/,"ц").replace(/х$/,"с");
+  const word = (w, sur) => {
+    const m = w.match(/^(.*?)([А-ЯҐЄІЇа-яґєії'ʼ’-]+)$/); if(!m) return w;
+    const v = w, lo = v.toLowerCase();
+    if(sur && /(ськ|цьк|зьк)а$/.test(lo)) return v.slice(0,-1)+"ій";
+    if(sur && /(ов|ев|єв|ін|їн)а$/.test(lo)) return v.slice(0,-1)+"ій";
+    if(/ія$/.test(lo)) return v.slice(0,-1)+"ї";
+    if(/[^аеєиіїоуюяь]я$/.test(lo)) return v.slice(0,-1)+"і";
+    if(/а$/.test(lo)) { const st=v.slice(0,-1); return alt(st)+"і"; }
+    if(!sur && /в$/.test(lo)) return v+"і";       // Любов → Любові
+    return v;                                       // Гайдай, Руденко, Ковальчук — без змін
+  };
+  const parts = String(full||"").trim().split(/\s+/);
+  return parts.map((w,i)=>word(w, i>0)).join(" ");
+}
 async function makeCert(name, place, ym){
+  const dn = window.prompt("Кому вручається? Перевірте ім'я (давальний відмінок):", datName(name));
+  if(dn===null) return; name = dn.trim() || name;
   try{ await document.fonts.ready; }catch(e){}
   const W=2480,H=1754,c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
   const load=src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
