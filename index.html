@@ -392,6 +392,11 @@ label.lbl{display:block;font-weight:800;font-size:18px;margin-bottom:10px;color:
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
 @media (prefers-reduced-motion: reduce){.winter .garland::before,.winter .garland::after{animation:none}}
 .winter body{background-image:linear-gradient(180deg,#EEF5FF 0,rgba(238,245,255,0) 420px)}
+.prel{white-space:pre-line}
+.clamp3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ch-until{font-weight:700;color:var(--blue);margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
 .look-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
 .look-opt{display:block;border:2px solid #E3E8F4;border-radius:16px;padding:12px 14px;cursor:pointer;background:#fff}
 .look-opt.on{border-color:var(--blue);background:#F2F7FF}
@@ -789,6 +794,10 @@ function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.pa
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function toast(t){ const el=document.createElement("div"); el.className="toast"; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2600); }
 function loading(){ app.innerHTML='<div class="load"><div class="spin"></div></div>'; }
+/* термін челенджу: "2026-12-06T20:00" або "2026-12-06" (тоді до кінця дня) — за київським часом */
+function kyivNow(){ const f=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Kyiv",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()); return f.replace(" ","T"); }
+function untilPassed(u){ if(!u) return false; const end = /T\d\d:\d\d/.test(u) ? u.slice(0,16) : String(u).slice(0,10)+"T23:59"; return kyivNow() > end; }
+function fmtUntil(u){ if(!u) return ""; const d=fmtDate(String(u).slice(0,10)); const t=(String(u).match(/T(\d\d:\d\d)/)||[])[1]; return t ? `${d} о ${t}` : d; }
 function fmtDate(d){ if(!d) return ""; const x=new Date(d); return isNaN(x)?String(d):x.toLocaleDateString("uk-UA",{day:"numeric",month:"long",year:"numeric"}); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function deviceId(){ let d=lsGet("cu_device",""); if(!d){ d="d"+Date.now().toString(36)+Math.random().toString(36).slice(2,9); lsSet("cu_device",d);} return d; }
@@ -963,7 +972,7 @@ function normData(D){
   if(!D) D={recipes:[],lessons:[],projects:[],challenge:null};
   if(D.winter && D.winter!==WINTER_MODE) applyWinter(D.winter);
   if(!D.projects) D.projects=[];
-  if(D.challenge && D.challenge.until){ const u=new Date(D.challenge.until+"T23:59:59"); if(!isNaN(u) && u<new Date()) D.challenge=null; }
+  if(D.challenge && untilPassed(D.challenge.until)) D.challenge=null;
   return D;
 }
 async function fetchData(){
@@ -1060,7 +1069,7 @@ function viewHome(){
     ${pr&&pr.cover?`<img src="${esc(pr.cover)}" alt="">`:""}</section>`; })()}
   <section class="banners">
     <div class="banner sky">
-      <div class="tx"><h3>${esc(ch?ch.title||"Челендж тижня":"Челендж тижня")}</h3><p>${esc(ch?ch.desc:"Новий челендж скоро з'явиться")}</p>
+      <div class="tx"><h3>${esc(ch?ch.title||"Челендж тижня":"Челендж тижня")}</h3><p class="clamp3">${esc(ch?ch.desc:"Новий челендж скоро з'явиться")}</p>
       <button class="btn pill gold" data-go="board">Долучитися ›</button></div>
       <img src="${IMG.target}" alt="">
     </div>
@@ -1387,7 +1396,7 @@ let GF = "all";
 function viewBoard(){
   const ch = DATA.challenge;
   app.innerHTML = crumbs(["Головна","home"],["Дошка досягнень"]) + ptitle("Дошка досягнень","Роботи учасниць спільноти і челендж тижня") + `
-  ${ch?`<div class="chal"><img src="${IMG.target}" alt=""><div class="tx"><h2>${esc(ch.title||"Челендж тижня")}</h2><p>${esc(ch.desc)}${ch.until?` · до ${esc(fmtDate(ch.until))}`:""}</p>
+  ${ch?`<div class="chal"><img src="${IMG.target}" alt=""><div class="tx"><h2>${esc(ch.title||"Челендж тижня")}</h2><p class="prel">${esc(ch.desc)}</p>${ch.until?`<p class="ch-until">⏰ до ${esc(fmtUntil(ch.until))}</p>`:""}
     <button class="btn pill gold" id="addCh">Надіслати роботу на челендж ›</button></div></div>`:""}
   <div class="tabs"><button data-g="all">Усі роботи</button>${ch?'<button data-g="ch">Челендж тижня</button>':""}<button data-g="mine">Мої роботи</button>
   <button class="btn sm" id="addW" style="margin-left:auto">+ Додати роботу</button></div>
@@ -1476,7 +1485,7 @@ function workForm(forCh, forLesson){
         <div class="note" style="margin-top:6px;font-size:14px">Додайте посилання, щоб колеги могли відкрити й спробувати вашу роботу, а не лише побачити скриншот. Перевірте, що доступ відкритий для всіх, хто має посилання.</div></div>
       <div><label class="lbl">Фото або скриншот роботи</label><div class="drop" id="wdrop">Натисніть, щоб обрати зображення</div><input type="file" id="wfile" accept="image/*" class="hidden"></div>
       <div><label class="lbl">Що це за робота?</label><div class="wkind">
-        ${ch?`<label id="wkch"><input type="radio" name="wk" value="ch" ${forCh?"checked":""}><span><b>Челендж тижня</b> · +15 балів<br><small>${esc(ch.desc)}</small><small class="wk-note">На один челендж можна надіслати одну роботу.${ch.needLink?" <b>Обовʼязково додайте посилання на роботу.</b>":""}</small></span></label>`:""}
+        ${ch?`<label id="wkch"><input type="radio" name="wk" value="ch" ${forCh?"checked":""}><span><b>Челендж тижня</b> · +15 балів<br><small class="clamp3">${esc(ch.desc)}</small><small class="wk-note">На один челендж можна надіслати одну роботу.${ch.needLink?" <b>Обовʼязково додайте посилання на роботу.</b>":""}</small></span></label>`:""}
         ${LS.length?`<label><input type="radio" name="wk" value="lesson" ${forLesson?"checked":""}><span><b>Практичне завдання до уроку</b> · +10 балів</span></label>
           <small class="wk-note" style="margin:-4px 0 0 30px">До одного уроку можна надіслати одне практичне завдання.</small>
           <select class="sel ${forLesson?"":"hidden"}" id="wl"><option value="">Оберіть урок…</option>${LS.map(l=>`<option ${forLesson===l.title?"selected":""}>${esc(l.title)}</option>`).join("")}</select>`:""}
@@ -1922,7 +1931,7 @@ async function aOverview(box){
       ${card(o.recipes,"рецептів у скарбничці","recipe")}
       ${card(m.filter(x=>st(x)[1]==="b-ok").length+" / "+m.length,"учасниць з діючим доступом","")}
     </div>
-    <div class="note" style="margin:18px 0">${ch?`Челендж: <b>${esc(ch.desc)}</b>${ch.until?` · до ${esc(fmtDate(ch.until))}`:""} · робіт надіслано: <b>${o.challengeWorks||0}</b>`:"Зараз немає активного челенджу. Запустіть його у вкладці «Челендж»."}</div>
+    <div class="note" style="margin:18px 0">${ch?`Челендж: <b class="prel">${esc(ch.desc)}</b>${ch.until?` · до ${esc(fmtUntil(ch.until))}`:""} · робіт надіслано: <b>${o.challengeWorks||0}</b>`:"Зараз немає активного челенджу. Запустіть його у вкладці «Челендж»."}</div>
     <h2 class="sec">Учасниці</h2>
     ${m.length?`<div class="mtable"><table><thead><tr><th>Імʼя</th><th>Код</th><th>Доступ до</th><th>Статус</th><th>Останній вхід</th></tr></thead><tbody>
       ${m.map(x=>{const s=st(x); return `<tr><td>${esc(x.name)}${x.admin?' <span class="badge b-type">авторка</span>':""}</td><td><code>${esc(x.code)}</code></td><td>${x.validTo?esc(fmtDate(x.validTo)):"без обмеження"}</td><td><span class="badge ${s[1]}">${s[0]}</span></td><td>${x.lastLogin?esc(fmtDate(x.lastLogin)):"ще не заходила"}</td></tr>`;}).join("")}
@@ -2089,18 +2098,19 @@ async function aLesson(box){
 }
 function aChallenge(box){
   const ch=DATA.challenge;
-  box.innerHTML = `${ch?`<div class="note" style="margin-bottom:18px;max-width:760px">Зараз триває: <b>${esc(ch.desc)}</b>${ch.until?` · до ${esc(fmtDate(ch.until))}`:""}${ch.needLink?" · посилання обовʼязкове":""}</div>`:""}
+  box.innerHTML = `${ch?`<div class="note" style="margin-bottom:18px;max-width:760px">Зараз триває: <b class="prel">${esc(ch.desc)}</b>${ch.until?` · до ${esc(fmtUntil(ch.until))}`:""}${ch.needLink?" · посилання обовʼязкове":""}</div>`:""}
   <div class="form">
     ${fld("ac_title","Заголовок",'<input class="fi" id="ac_title" maxlength="60" value="Челендж тижня">')}
-    ${fld("ac_desc","Завдання челенджу *",'<input class="fi" id="ac_desc" maxlength="140" placeholder="Наприклад: розмальовка до вашої наступної теми">')}
-    ${fld("ac_until","До якої дати",'<input class="fi" id="ac_until" type="date">')}
+    ${fld("ac_desc","Завдання челенджу * (можна з умовами, кожна з нового рядка)",'<textarea class="fi" id="ac_desc" rows="6" maxlength="1000" placeholder="Наприклад: створіть зі ШІ зимовий аркуш «Що тут не так?»…"></textarea><small class="muted" id="ac_cnt">0 / 1000</small>')}
+    <div class="row2">${fld("ac_until","До якої дати",'<input class="fi" id="ac_until" type="date">')}${fld("ac_time","До котрої години",'<input class="fi" id="ac_time" type="time" value="20:00">')}</div>
     <label class="chk"><input type="checkbox" id="ac_link" checked> Учасниці обовʼязково додають посилання на роботу (презентацію, гру тощо)</label>
     <div class="note">Новий челендж замінить поточний на головній і на Дошці досягнень.</div>
     <div><button class="btn" type="button" id="ac_send">Запустити челендж</button></div>
   </div>`;
-  const d=new Date(); d.setDate(d.getDate()+7); $("#ac_until").value=d.toISOString().slice(0,10);
+  const d=new Date(); d.setDate(d.getDate()+(7-d.getDay())%7||7); $("#ac_until").value=d.toLocaleDateString("sv-SE");
+  $("#ac_desc").oninput=()=>{ $("#ac_cnt").textContent=$("#ac_desc").value.length+" / 1000"; };
   $("#ac_send").onclick = () => {
-    const v=id=>$("#"+id).value.trim(); const challenge={title:v("ac_title")||"Челендж тижня",desc:v("ac_desc"),until:v("ac_until"),needLink:$("#ac_link").checked};
+    const v=id=>$("#"+id).value.trim(); const challenge={title:v("ac_title")||"Челендж тижня",desc:v("ac_desc"),until:v("ac_until")?(v("ac_until")+(v("ac_time")?"T"+v("ac_time"):"")):"",needLink:$("#ac_link").checked};
     if(!challenge.desc){ toast("Опишіть завдання челенджу"); return; }
     adminSend($("#ac_send"),"adminSetChallenge",{challenge},"Челендж запущено!",()=>aChallenge(box));
   };
