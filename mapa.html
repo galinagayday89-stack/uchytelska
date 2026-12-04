@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Мапа зимових див</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тепле запрошення для вчительок, святкове, але охайне
+   IDEA: дошка розподілу областей — як класна карта на стіні з прапорцями
+   PICTURE: сітка 26 «сніжних» карток областей, згрупованих за частинами України
+   COLOUR and TYPE: глибокий синій + жовтий акцент, білі картки; Philosopher + Nunito
+   LAYOUT: шапка з лічильником, потім 5 груп-полос, підсумок унизу */
+:root{color-scheme:light dark;--bg:light-dark(#EAF2FF,#0C1636);--card:light-dark(#fff,#15224a);--ink:light-dark(#0E1C5C,#EAF0FF);--mute:light-dark(#5A6890,#A9B6DD);--blue:#1C4FD8;--yel:#F7C21A;--line:light-dark(#D6E2FA,#26356a);--free:light-dark(#F5F8FF,#1b2a58)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Philosopher,Georgia,serif;margin:0;line-height:1.05;text-wrap:balance}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(160deg,#1C4FD8 0%,#0E2A8A 100%);color:#fff;padding:clamp(26px,4vw,48px) 0 clamp(30px,4vw,52px);position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 1.4px,transparent 2px) 0 0/46px 46px,radial-gradient(circle,rgba(255,255,255,.6) 1px,transparent 1.6px) 23px 23px/46px 46px;opacity:.35;pointer-events:none}
+.top .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end}
+.top h1{font-size:clamp(32px,5vw,52px)}
+.top p{margin:12px 0 0;max-width:60ch;color:#DCE6FF}
+.kick{display:inline-block;background:var(--yel);color:#0E1C5C;font-weight:800;border-radius:999px;padding:4px 14px;margin-bottom:14px;font-size:14px}
+.cnt{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:18px 20px}
+.cnt b{font-size:clamp(34px,5vw,48px);font-family:Philosopher,serif;display:block;line-height:1}
+.bar{height:12px;background:rgba(255,255,255,.2);border-radius:99px;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);border-radius:99px}
+.cnt small{color:#DCE6FF;font-size:14px}
+@media(max-width:700px){.top .wrap{grid-template-columns:1fr}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <span class="kick">Спільний проєкт · грудень</span>
+      <h1>Мапа зимових див України</h1>
+      <p>Кожна учасниця розповідає про зимову традицію, страву чи легенду свого краю. Натисніть на вільну область, впишіть своє імʼя і тисніть «Беру» — область одразу позначиться за вами для всіх.</p>
+    </div>
+    <div class="cnt">
+      <b id="n">0 з 26</b>
+      <div class="bar"><i id="pb" style="width:0%"></i></div>
+      <small id="st">Завантажую…</small>
+    </div>
+  </div>
+</header>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;padding:20px 0 4px;color:var(--mute);font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:5px;display:inline-block}
+.d-free{background:var(--free);border:2px dashed var(--line)}
+.d-taken{background:var(--yel)}
+.d-done{background:#2E9E62}
+.grp{padding:18px 0 6px}
+.grp h2{font-size:24px;margin-bottom:12px;display:flex;align-items:baseline;gap:10px}
+.grp h2 small{font:600 14px Nunito,sans-serif;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.rg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;position:relative;min-height:92px;box-shadow:0 6px 18px rgba(14,28,92,.06)}
+.rg h3{margin:0 0 6px;font-size:17px;font-weight:800}
+.rg .who{font-size:15px;color:var(--mute)}
+.rg.free{background:var(--free);border:2px dashed var(--line);box-shadow:none}
+.rg.taken{border-left:6px solid var(--yel)}
+.rg.taken .who{color:var(--ink);font-weight:700}
+.rg.done{border-left:6px solid #2E9E62}
+.rg.done .who{color:var(--ink);font-weight:700}
+.rg .tag{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px}
+.taken .tag{background:#FFF3C4;color:#7A5B00}
+.done .tag{background:#D9F3E4;color:#1D6B41}
+.free .tag{color:var(--mute)}
+.rg{cursor:pointer;transition:transform .15s;font:inherit;color:inherit;text-align:left;width:100%}
+.rg:hover{transform:translateY(-2px)}.rg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.rg.me{box-shadow:0 0 0 3px var(--blue) inset}
+.me .tag{background:var(--blue);color:#fff}
+.rg h3{overflow-wrap:break-word}
+.rg .tag{position:static;display:inline-block;margin-bottom:6px}
+.pop{position:fixed;inset:0;background:rgba(8,16,48,.55);display:none;place-items:center;padding:16px;z-index:9}
+.pop.on{display:grid}
+.pop .box{background:var(--card);color:var(--ink);border-radius:22px;padding:24px;max-width:440px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.pop h3{font-family:Philosopher,serif;font-size:26px;margin:0 0 8px}
+.pop p{margin:6px 0 12px;color:var(--mute)}
+.pop label{display:block;font-weight:800;margin:10px 0 6px}
+.pop input{width:100%;font:16px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--free);color:var(--ink)}
+.pop input:focus{outline:none;border-color:var(--blue)}
+.pop .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.pop button{font:800 16px Nunito,sans-serif;border:0;border-radius:999px;padding:12px 20px;min-height:44px;cursor:pointer}
+.pop .go{background:var(--yel);color:#0E1C5C}.pop .rel{background:transparent;border:2px solid var(--line);color:var(--ink)}.pop .cl{background:transparent;color:var(--mute)}
+.pop .msg{min-height:1.4em;font-weight:700;color:#C0392B;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0E1C5C;color:#fff;font-weight:800;padding:12px 20px;border-radius:999px;z-index:10;max-width:90vw;text-align:center}
+</style>
+<main class="wrap">
+  <div class="legend">
+    <span><i class="dot d-free"></i>Вільна — можна брати</span>
+    <span><i class="dot d-taken"></i>Взяла учасниця</span>
+    <span><i class="dot d-done"></i>Робота готова</span>
+  </div>
+  <div id="groups"></div>
+</main>
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="box">
+  <h3 id="pt"></h3><p id="pd"></p>
+  <div id="pf"><label for="pn">Ваше імʼя та прізвище</label><input id="pn" maxlength="60" autocomplete="name" placeholder="Наприклад: Ірина Семенова">
+  <label for="pth">Тема, якщо вже знаєте (необовʼязково)</label><input id="pth" maxlength="160" placeholder="Наприклад: Маланка на Буковині"></div>
+  <div class="msg" id="pm"></div>
+  <div class="row"><button class="go" id="pg" type="button">Беру цю область</button><button class="rel" id="pr" type="button">Звільнити мою область</button><button class="cl" id="px" type="button">Закрити</button></div>
+</div></div>
+
+<style>
+.foot{margin:28px auto 40px;max-width:1180px;padding:0 max(4vw,16px)}
+.foot div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 22px}
+.foot b{color:var(--blue)}
+.foot p{margin:4px 0}
+</style>
+<footer class="foot"><div>
+  <p>🎁 Серед усіх авторок розіграємо <b>безплатну місячну підписку</b>.</p>
+  <p>🗺️ Готова мапа з'явиться на сайті «Цифрова учительська» в розділі «Спільні проєкти» — для уроків із дітьми.</p>
+</div></footer>
+
+<script>
+{
+  const API = "https://script.google.com/macros/s/AKfycbxJpCuDwnJyJFY8lQ2EsNjT2KOVIXmHF965dtbjbF91cRJOzgynAiwgF5MPqoKJ9U2kWQ/exec";
+  const G = [
+    ["Північ", ["Київська","м. Київ","Житомирська","Чернігівська","Сумська"]],
+    ["Центр", ["Черкаська","Вінницька","Кіровоградська","Полтавська","Дніпропетровська"]],
+    ["Схід", ["Харківська","Донецька","Луганська"]],
+    ["Південь", ["Одеська","Миколаївська","Херсонська","Запорізька","Автономна Республіка Крим"]],
+    ["Захід", ["Львівська","Волинська","Рівненська","Тернопільська","Хмельницька","Івано-Франківська","Закарпатська","Чернівецька"]]
+  ];
+  const TOTAL = G.reduce((a, g) => a + g[1].length, 0);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  let token = ls("mapa_token");
+  if (!token) { token = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join(""); ls("mapa_token", token); }
+  let MAP = [], loaded = false, cur = "";
+  const call = async (action, data) => {
+    const r = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ action, token }, data || {})) });
+    return r.json();
+  };
+  const toast = t => { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); };
+  function render() {
+    const M = {}; MAP.forEach(x => M[x.region] = x);
+    const mine = MAP.find(x => x.mine);
+    $("groups").innerHTML = G.map(([g, list]) => `<section class="grp"><h2>${esc(g)} <small>${list.filter(r => M[r]).length} з ${list.length}</small></h2><div class="grid">${list.map(r => {
+      const x = M[r], cls = !x ? "free" : x.state === "ready" ? "done" : "taken";
+      const tag = !x ? "вільна" : x.mine ? "ваша" : x.state === "ready" ? "готово" : "взяла";
+      return `<button type="button" class="rg ${cls} ${x && x.mine ? "me" : ""}" data-r="${esc(r)}"><span class="tag">${tag}</span><h3>${esc(r)}</h3><div class="who">${x ? esc(x.name) + (x.title ? " · " + esc(x.title) : "") : "Чекає на авторку"}</div></button>`;
+    }).join("")}</div></section>`).join("");
+    $("n").textContent = `${MAP.length} з ${TOTAL}`;
+    $("pb").style.width = (MAP.length / TOTAL * 100) + "%";
+    $("st").textContent = mine ? `Ваша область: ${mine.region} · роботи до 18 грудня` : "областей уже мають авторку · роботи до 18 грудня";
+  }
+  async function load(quiet) {
+    try { const r = await call("mapPublic"); if (r && r.ok) { MAP = r.map || []; loaded = true; render(); } else if (!quiet) $("st").textContent = "Не вдалося завантажити. Оновіть сторінку."; }
+    catch (e) { if (!quiet) $("st").textContent = "Немає звʼязку. Оновіть сторінку."; }
+  }
+  function open(region) {
+    if (!loaded) return;
+    cur = region;
+    const x = MAP.find(y => y.region === region), mine = MAP.find(y => y.mine);
+    $("pt").textContent = region; $("pm").textContent = "";
+    $("pf").style.display = "none"; $("pg").style.display = "none"; $("pr").style.display = "none";
+    if (!x && mine) $("pd").textContent = `Ця область вільна, але ви вже взяли «${mine.region}». Одна учасниця — одна область. Щоб узяти цю, спершу звільніть свою.`;
+    else if (!x) { $("pd").textContent = "Ця область вільна! Впишіть своє імʼя й натисніть «Беру» — вона одразу позначиться за вами для всіх."; $("pf").style.display = ""; $("pg").style.display = ""; $("pn").value = ls("mapa_name") || ""; $("pth").value = ""; }
+    else if (x.mine) { $("pd").textContent = `Це ваша область${x.title ? ", тема: «" + x.title + "»" : ""}. ${x.state === "ready" ? "Робота вже готова ✓" : "Чекаємо на роботу до 18 грудня ❄️"}`; $("pr").style.display = ""; $("pr").textContent = "Звільнити мою область"; $("pr").dataset.c = ""; }
+    else $("pd").textContent = `Цю область уже взяла ${x.name}${x.title ? " (тема: «" + x.title + "»)" : ""}. Оберіть іншу вільну область.`;
+    $("pop").classList.add("on");
+    setTimeout(() => ($("pf").style.display === "" ? $("pn") : $("px")).focus(), 50);
+  }
+  const close = () => $("pop").classList.remove("on");
+  async function act(btn, action, data, okMsg) {
+    btn.disabled = true; $("pm").textContent = "Зберігаю…";
+    try {
+      const r = await call(action, data);
+      if (r.map) { MAP = r.map; render(); }
+      if (r.ok) { close(); toast(okMsg); } else $("pm").textContent = r.message || "Не вдалося. Спробуйте ще раз.";
+    } catch (e) { $("pm").textContent = "Немає звʼязку. Спробуйте ще раз."; }
+    btn.disabled = false;
+  }
+  $("groups").addEventListener("click", e => { const b = e.target.closest(".rg"); if (b) open(b.dataset.r); });
+  $("pg").onclick = () => { const name = $("pn").value.trim(); if (name.length < 3) { $("pm").textContent = "Напишіть своє імʼя та прізвище"; $("pn").focus(); return; } ls("mapa_name", name); act($("pg"), "mapClaimPublic", { region: cur, name, title: $("pth").value.trim() }, "Область ваша! Чекаємо на роботу до 18 грудня ❄️"); };
+  $("pr").onclick = () => { const b = $("pr"); if (b.dataset.c !== "1") { b.dataset.c = "1"; b.textContent = "Точно? Натисніть ще раз"; return; } act(b, "mapReleasePublic", { region: cur }, "Область звільнено"); };
+  $("px").onclick = close;
+  $("pop").addEventListener("click", e => { if (e.target === $("pop")) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  render(); load();
+  setInterval(() => { if (!document.hidden && !$("pop").classList.contains("on")) load(true); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+}
+</script>
+
+</body>
+</html>
