@@ -108,7 +108,7 @@ h1,h2{font-family:Philosopher,Georgia,serif;margin:0;line-height:1.05;text-wrap:
   <div id="pf"><label for="pn">Ваше імʼя та прізвище</label><input id="pn" maxlength="60" autocomplete="name" placeholder="Наприклад: Ірина Семенова">
   <label for="pth">Тема, якщо вже знаєте (необовʼязково)</label><input id="pth" maxlength="160" placeholder="Наприклад: Маланка на Буковині"></div>
   <div class="msg" id="pm"></div>
-  <div class="row"><button class="go" id="pg" type="button">Беру цю область</button><button class="rel" id="pr" type="button">Звільнити мою область</button><button class="cl" id="px" type="button">Закрити</button></div>
+  <div class="row"><button class="go" id="pg" type="button">Беру цю область</button><button class="rel" id="pr" type="button">Звільнити цю область</button><button class="cl" id="px" type="button">Закрити</button></div>
 </div></div>
 
 <style>
@@ -146,7 +146,7 @@ h1,h2{font-family:Philosopher,Georgia,serif;margin:0;line-height:1.05;text-wrap:
   const toast = t => { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 3000); };
   function render() {
     const M = {}; MAP.forEach(x => M[x.region] = x);
-    const mine = MAP.find(x => x.mine);
+    const mine = MAP.filter(x => x.mine).map(x => x.region);
     $("groups").innerHTML = G.map(([g, list]) => `<section class="grp"><h2>${esc(g)} <small>${list.filter(r => M[r]).length} з ${list.length}</small></h2><div class="grid">${list.map(r => {
       const x = M[r], cls = !x ? "free" : x.state === "ready" ? "done" : "taken";
       const tag = !x ? "вільна" : x.mine ? "ваша" : x.state === "ready" ? "готово" : "взяла";
@@ -154,7 +154,7 @@ h1,h2{font-family:Philosopher,Georgia,serif;margin:0;line-height:1.05;text-wrap:
     }).join("")}</div></section>`).join("");
     $("n").textContent = `${MAP.length} з ${TOTAL}`;
     $("pb").style.width = (MAP.length / TOTAL * 100) + "%";
-    $("st").textContent = mine ? `Ваша область: ${mine.region} · роботи до 18 грудня` : "областей уже мають авторку · роботи до 18 грудня";
+    $("st").textContent = mine.length ? `${mine.length > 1 ? "Ваші області" : "Ваша область"}: ${mine.join(", ")} · роботи до 18 грудня` : "областей уже мають авторку · роботи до 18 грудня";
   }
   async function load(quiet) {
     try { const r = await call("mapPublic"); if (r && r.ok) { MAP = r.map || []; loaded = true; render(); } else if (!quiet) $("st").textContent = "Не вдалося завантажити. Оновіть сторінку."; }
@@ -163,12 +163,11 @@ h1,h2{font-family:Philosopher,Georgia,serif;margin:0;line-height:1.05;text-wrap:
   function open(region) {
     if (!loaded) return;
     cur = region;
-    const x = MAP.find(y => y.region === region), mine = MAP.find(y => y.mine);
+    const x = MAP.find(y => y.region === region), mineN = MAP.filter(y => y.mine).length;
     $("pt").textContent = region; $("pm").textContent = "";
     $("pf").style.display = "none"; $("pg").style.display = "none"; $("pr").style.display = "none";
-    if (!x && mine) $("pd").textContent = `Ця область вільна, але ви вже взяли «${mine.region}». Одна учасниця — одна область. Щоб узяти цю, спершу звільніть свою.`;
-    else if (!x) { $("pd").textContent = "Ця область вільна! Впишіть своє імʼя й натисніть «Беру» — вона одразу позначиться за вами для всіх."; $("pf").style.display = ""; $("pg").style.display = ""; $("pn").value = ls("mapa_name") || ""; $("pth").value = ""; }
-    else if (x.mine) { $("pd").textContent = `Це ваша область${x.title ? ", тема: «" + x.title + "»" : ""}. ${x.state === "ready" ? "Робота вже готова ✓" : "Чекаємо на роботу до 18 грудня ❄️"}`; $("pr").style.display = ""; $("pr").textContent = "Звільнити мою область"; $("pr").dataset.c = ""; }
+    if (!x) { $("pd").textContent = mineN ? `Ця область вільна! У вас уже ${mineN} ${mineN === 1 ? "область" : mineN < 5 ? "області" : "областей"} — можна взяти й цю.` : "Ця область вільна! Впишіть своє імʼя й натисніть «Беру» — вона одразу позначиться за вами для всіх."; $("pf").style.display = ""; $("pg").style.display = ""; $("pn").value = ls("mapa_name") || ""; $("pth").value = ""; }
+    else if (x.mine) { $("pd").textContent = `Це ваша область${x.title ? ", тема: «" + x.title + "»" : ""}. ${x.state === "ready" ? "Робота вже готова ✓" : "Чекаємо на роботу до 18 грудня ❄️"}`; $("pr").style.display = ""; $("pr").textContent = "Звільнити цю область"; $("pr").dataset.c = ""; }
     else $("pd").textContent = `Цю область уже взяла ${x.name}${x.title ? " (тема: «" + x.title + "»)" : ""}. Оберіть іншу вільну область.`;
     $("pop").classList.add("on");
     setTimeout(() => ($("pf").style.display === "" ? $("pn") : $("px")).focus(), 50);
