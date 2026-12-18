@@ -1722,8 +1722,8 @@ function viewProject(id){
   if(PJ.id!==pr.id) PJ={id:pr.id, page:0, img:0, open:{}};
   const parts=pr.parts||[], N=parts.length, A={};
   parts.forEach((x,i)=>{ const a=String(x.author||"").trim(); if(a) (A[a]=A[a]||[]).push(i+1); });
-  const word=/ключ/i.test(pr.title)?"Ключ":/адвент|календар/i.test(pr.title)?"День":"Частина";
-  const authList=`<ul class="pj-auth">${Object.keys(A).map(a=>`<li><b>${esc(a)}</b><span>${({Ключ:["ключ","ключі"],День:["день","дні"],Частина:["частина","частини"]})[word][A[a].length>1?1:0]} ${A[a].join(", ")}</span></li>`).join("")}</ul>`;
+  const word=/ключ/i.test(pr.title)?"Ключ":/адвент|календар/i.test(pr.title)?"День":/зимових див|мапа/i.test(pr.title)?"Диво":"Частина";
+  const authList=`<ul class="pj-auth">${Object.keys(A).map(a=>`<li><b>${esc(a)}</b><span>${({Ключ:["ключ","ключі"],День:["день","дні"],Диво:["диво","дива"],Частина:["частина","частини"]})[word][A[a].length>1?1:0]} ${A[a].join(", ")}</span></li>`).join("")}</ul>`;
   app.innerHTML = crumbs(["Спільні проєкти","projects"],[pr.title]) + (pr.hidden?'<div class="note" style="margin:6px 0 14px">Проєкт схований: так його побачать учасниці, коли ви ввімкнете «Показувати учасницям».</div>':"") + `
   <div class="pq">
     <div class="pq-top"><div class="pq-keys" id="pqKeys"></div><div class="pq-acts"><button class="btn gold sm" id="shp" type="button">📤 Поділитися</button>${isAdmin()?'<button class="btn ghost sm" id="edp" type="button">✏️ Редагувати</button>':""}</div></div>
@@ -1755,7 +1755,7 @@ function viewProject(id){
       $("#pqStart").onclick=()=>turn(1);
     } else if(p>N){
       const ans=parts.map((x,i)=>x.answer||x.password?`<tr><td>${i+1}</td><td class="wrap"><b>${esc(x.title)}</b><br>${esc(x.answer||"")}</td><td><b>${esc(x.password||"")}</b></td></tr>`:"").join("");
-      st.innerHTML=`<section class="pq-final"><div class="pj-eye">${N} ${({Ключ:["ключ","ключі","ключів"],День:["день","дні","днів"],Частина:["частина","частини","частин"]})[word].reduce((a,x,k,arr)=>plural(N,arr[0],arr[1],arr[2]))} пройдено</div><h2>Скриню відкрито!</h2>
+      st.innerHTML=`<section class="pq-final"><div class="pj-eye">${N} ${({Ключ:["ключ","ключі","ключів"],День:["день","дні","днів"],Диво:["диво","дива","див"],Частина:["частина","частини","частин"]})[word].reduce((a,x,k,arr)=>plural(N,arr[0],arr[1],arr[2]))} пройдено</div><h2>Скриню відкрито!</h2>
         <p>Дякуємо авторкам, які разом створили цей проєкт:</p>${authList}
         <button class="btn ghost" type="button" id="pqAgain">↺ Почати спочатку</button></section>
         ${ans?`<details class="pj-ans"><summary>Відповіді для вчителя</summary><div class="mtable"><table><thead><tr><th>№</th><th>Відповіді</th><th>Пароль</th></tr></thead><tbody>${ans}</tbody></table></div></details>`:""}`;
